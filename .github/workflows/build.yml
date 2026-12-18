@@ -49,7 +49,7 @@ jobs:
       - name: Clone kernel + modules (siblings)
         run: |
           git init kernel && git -C kernel remote add origin "$KREPO" && git -C kernel fetch --depth=1 origin 9f293d864c78d5f768c85eeb78d7b5c078068aeb && git -C kernel checkout -q FETCH_HEAD
-          git init kernel-modules && git -C kernel-modules remote add origin "$MREPO" && git -C kernel-modules fetch --depth=1 origin 12e8e3d2265f8f14353dd7b4295b732a09dd5eca && git -C kernel-modules checkout -q FETCH_HEAD
+          git clone --depth=1 -b "$BRANCH" "$MREPO" kernel-modules
           echo "KROOT=$PWD/kernel" >> "$GITHUB_ENV"
           echo "MROOT=$(readlink -f "$PWD/kernel-modules")" >> "$GITHUB_ENV"
           head -4 kernel/Makefile
