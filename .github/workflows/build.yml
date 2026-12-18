@@ -108,12 +108,10 @@ jobs:
           cp ../susfs4ksu/kernel_patches/include/linux/susfs.h     include/linux/
           cp ../susfs4ksu/kernel_patches/include/linux/susfs_def.h include/linux/
           cp ../susfs4ksu/kernel_patches/50_add_susfs_in_gki-android13-5.15.patch .
-          # 5.15.207: patch context assumes these two includes are absent; strip then re-add
+          # 5.15.197 tree has no trace/hooks includes in these files (and no trace/hooks/blk.h header)
           sed -i '/^#include <trace\/hooks\/blk.h>$/d' fs/namespace.c     || true
           sed -i '/^#include <trace\/hooks\/mm.h>$/d'  fs/proc/task_mmu.c || true
           patch -p1 --fuzz=3 < 50_add_susfs_in_gki-android13-5.15.patch || echo "checking rejects"
-          sed -i '/^#include "internal.h"$/a #include <trace/hooks/blk.h>' fs/namespace.c     || true
-          sed -i '/^#include <linux\/pkeys.h>$/a #include <trace/hooks/mm.h>' fs/proc/task_mmu.c || true
           # include-insertion fallbacks (if the 50-patch hunk missed)
           if ! grep -q 'linux/susfs_def.h' fs/namespace.c; then
             perl -0pi -e 's{(#include "pnode.h")}{#ifdef CONFIG_KSU_SUSFS_SUS_MOUNT\n#include <linux/susfs_def.h>\n#endif\n\n$1}' fs/namespace.c
