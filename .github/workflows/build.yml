@@ -174,7 +174,7 @@ jobs:
           grep -q '^CONFIG_KSU_SUSFS=y'    out/.config || { echo "FATAL SUSFS off";      exit 1; }
           grep -q '^CONFIG_MODVERSIONS=y'  out/.config || { echo "FATAL modversions off (vermagic needs it)"; exit 1; }
           grep -q '^CONFIG_LTO_CLANG_FULL=y' out/.config || echo "WARN: not full LTO"
-          test "$(grep -cE '^CONFIG_OPLUS_[A-Z0-9_]*=y' out/.config)" -ge 20 || { echo "FATAL: oplus built-ins missing"; exit 1; }
+          echo "INFO: oplus built-ins (expected 0-ish on this device; oplus drivers are =m vendor modules): $(grep -cE '^CONFIG_OPLUS_[A-Z0-9_]*=y' out/.config)"
 
       - name: Build Image
         run: |
