@@ -1,4 +1,4 @@
-name: Build astonc KSU-Next + SUSFS (5.15.207)
+name: Build astonc KSU-Next + SUSFS (5.15.197)
 
 on:
   workflow_dispatch:
@@ -48,8 +48,8 @@ jobs:
 
       - name: Clone kernel + modules (siblings)
         run: |
-          git clone --depth=1 -b "$BRANCH" "$KREPO" kernel
-          git clone --depth=1 -b "$BRANCH" "$MREPO" kernel-modules
+          git init kernel && git -C kernel remote add origin "$KREPO" && git -C kernel fetch --depth=1 origin 9f293d864c78d5f768c85eeb78d7b5c078068aeb && git -C kernel checkout -q FETCH_HEAD
+          git init kernel-modules && git -C kernel-modules remote add origin "$MREPO" && git -C kernel-modules fetch --depth=1 origin 12e8e3d2265f8f14353dd7b4295b732a09dd5eca && git -C kernel-modules checkout -q FETCH_HEAD
           echo "KROOT=$PWD/kernel" >> "$GITHUB_ENV"
           echo "MROOT=$(readlink -f "$PWD/kernel-modules")" >> "$GITHUB_ENV"
           head -4 kernel/Makefile
@@ -149,10 +149,10 @@ jobs:
       - name: Pin version string to match ROM (no -dirty; vendor modules check vermagic)
         run: |
           cd "$KROOT"
-          # ROM kernel = 5.15.207-g80a299579459. Our patched tree would append -dirty and
+          # Device kernel = 5.15.197-gfab01f6b4ec8. Our patched tree would append -dirty and
           # break vermagic match with the prebuilt oplus vendor modules -> bootloop.
           # .scmversion makes setlocalversion emit exactly this, no git/-dirty.
-          printf -- '-g80a299579459' > .scmversion
+          printf -- '-gfab01f6b4ec8' > .scmversion
           cat .scmversion; echo
 
       - name: Configure (EXACT device /proc/config.gz base + only KSU/SUSFS on top)
@@ -163,7 +163,7 @@ jobs:
           mkdir -p out
           # Use the device's real running config -> identical to ROM (all oplus =y, full LTO, CFI,
           # modversions). This removes config drift as a source of symbol-CRC mismatch; SUSFS is the only delta.
-          cp "$GITHUB_WORKSPACE/configs/astonc_rom_5.15.207.config" out/.config
+          cp "$GITHUB_WORKSPACE/configs/astonc_rom_5.15.197.config" out/.config
           make O=out ARCH=arm64 LLVM=1 olddefconfig
           # add ONLY KSU + SUSFS
           ./scripts/kconfig/merge_config.sh -O out -m -r out/.config /tmp/ksu_susfs.fragment
@@ -192,16 +192,16 @@ jobs:
             git clone --depth=1 https://github.com/osm0sis/AnyKernel3 AnyKernel3
           rm -rf AnyKernel3/.git
           cp "$KROOT/out/arch/arm64/boot/Image" AnyKernel3/Image
-          ( cd AnyKernel3 && zip -r9 ../astonc-KSUN-SUSFS-5.15.207-AK3.zip . -x '.git*' 'README.md' )
+          ( cd AnyKernel3 && zip -r9 ../astonc-KSUN-SUSFS-5.15.197-AK3.zip . -x '.git*' 'README.md' )
 
       - name: Upload
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: astonc-KSUN-SUSFS-5.15.207
+          name: astonc-KSUN-SUSFS-5.15.197
           path: |
             kernel/out/arch/arm64/boot/Image
-            astonc-KSUN-SUSFS-5.15.207-AK3.zip
+            astonc-KSUN-SUSFS-5.15.197-AK3.zip
             kernel/out/vmlinux.symvers
             kernel/out/Module.symvers
             build.log
